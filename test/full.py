@@ -10,7 +10,7 @@ async def main():
         pg.on('pageerror',lambda e: errs.append('pageerror '+str(e)))
         pg.on('console',lambda m: errs.append('console.error '+m.text) if m.type=='error' else None)
         pg.on('requestfailed',lambda r: reqfail.append(r.url[:90]+' '+str(r.failure)))
-        await pg.goto('http://127.0.0.1:8766/index.html'); await pg.wait_for_timeout(500)
+        await pg.goto(os.environ.get('BASE','http://127.0.0.1:8766/')+'index.html'); await pg.wait_for_timeout(500)
         async def overflow(tag):
             r=await pg.evaluate('()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,bw:document.body.scrollWidth})'); print('overflow',tag,r,'OK' if r['sw']<=r['cw'] else 'HORIZONTAL SCROLL!')
         await overflow('inicio'); await pg.screenshot(path=SH+'01-inicio-360.png')
@@ -40,7 +40,7 @@ async def main():
         # URL (CORS)
         await pg.evaluate('document.querySelector("#urlin").closest("details").open=true')
         await pg.fill('#urlin','https://raw.githubusercontent.com/ianare/exif-samples/master/jpg/gps/DSCN0010.jpg'); await pg.click('#urlgo'); await pg.wait_for_timeout(5000); print('url remota CORS:',await pg.inner_text('#urlmsg'),'| gps:',await pg.evaluate('window.__last.name+" "+JSON.stringify(window.__last.gps)'))
-        await pg.fill('#urlin','http://127.0.0.1:8766/test/samples/foto.jpg'); await pg.click('#urlgo'); await pg.wait_for_timeout(2500); print('url local:',await pg.inner_text('#urlmsg'))
+        await pg.fill('#urlin',''+os.environ.get('BASE','http://127.0.0.1:8766/')+'test/samples/foto.jpg'); await pg.click('#urlgo'); await pg.wait_for_timeout(2500); print('url local:',await pg.inner_text('#urlmsg'))
         await pg.fill('#urlin','https://example.com/nada.jpg'); await pg.click('#urlgo'); await pg.wait_for_timeout(3000); print('url sin CORS:',(await pg.inner_text('#urlmsg'))[:140])
         # correo
         await pg.click('[data-tab=mail]'); await pg.set_input_files('#emlfile','/workspace/metadatos/test/sample.eml'); await pg.wait_for_selector('#mailres .card',timeout=20000); await pg.wait_for_timeout(2500)
