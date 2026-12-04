@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<meta name="description" content="Ve y borra los metadatos de tus fotos, videos, audios, PDF y documentos. Todo en tu cel, sin subir nada.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+<title>Metadatos · ve lo que tus archivos cuentan de ti</title>
+</head>
+<body>
+<header class="top">
+  <div class="logo" aria-hidden="true">🔍</div>
+  <div><h1>Metadatos</h1><p>100% en tu cel · nada se sube a ningún servidor</p></div>
+  <span id="net" class="net" title="Estado de conexión"></span>
+</header>
+
+<main>
+<!-- ===== ARCHIVOS ===== -->
+<section id="tab-files" class="tab on">
+  <label class="drop" id="drop" for="file">
+    <span class="big">📂</span>
+    <b>Toca para elegir archivos</b>
+    <small>o arrástralos aquí · fotos, video, audio, PDF, Word/Excel/PowerPoint, ZIP… (varios a la vez)</small>
+    <input id="file" type="file" multiple hidden>
+  </label>
+  <div class="btnrow">
+    <label class="btn">📷 Tomar foto<input id="cam" type="file" accept="image/*" capture="environment" hidden></label>
+    <label class="btn">🎥 Grabar video<input id="camv" type="file" accept="video/*" capture="environment" hidden></label>
+  </div>
+  <details class="box"><summary>🌐 Buscar por URL (imagen pública)</summary>
+    <div class="inrow"><input id="urlin" type="url" inputmode="url" placeholder="https://…/foto.jpg" autocomplete="off"><button class="btn pri" id="urlgo">Buscar</button></div>
+    <p class="hint">⚠️ Solo funciona si el sitio de la imagen permite que otras páginas la lean (CORS). Muchos no lo permiten (Instagram, Facebook, WhatsApp…) y además esas redes borran los metadatos al subir. Si falla, descarga la imagen y súbela arriba.</p>
+    <p id="urlmsg" class="hint"></p>
+  </details>
+
+  <div id="toolbar" class="toolbar" hidden>
+    <input id="q" type="search" placeholder="🔎 Buscar en todos los campos…" autocomplete="off">
+    <div class="btnrow tight">
+      <button class="btn sm" id="expand">Abrir todo</button><button class="btn sm" id="collapse">Cerrar todo</button>
+      <button class="btn sm" id="cmpbtn" hidden>⚖️ Comparar (2)</button>
+    </div>
+    <div class="btnrow tight"><span class="lbl">Exportar todo:</span>
+      <button class="btn sm" data-exp="json">JSON</button><button class="btn sm" data-exp="csv">CSV</button><button class="btn sm" data-exp="txt">TXT</button>
+      <button class="btn sm dng" id="clear">Limpiar lista</button>
+    </div>
+  </div>
+  <div id="results"></div>
+  <div id="empty" class="empty">
+    <h2>¿Qué veo aquí?</h2>
+    <ul>
+      <li>📍 Dónde se tomó una foto o video (GPS) en un mapa</li>
+      <li>📱 Qué cel o cámara la hizo, y cuándo</li>
+      <li>👤 Quién escribió un PDF o Word, en qué empresa</li>
+      <li>🎵 Etiquetas, portada y bitrate de tu música</li>
+      <li>🧹 Y puedes <b>borrar</b> todo eso y descargar el archivo limpio</li>
+    </ul>
+    <p class="hint">Nada sale de tu teléfono: los archivos se leen aquí mismo en el navegador. Funciona sin internet una vez instalada (menos los mapas).</p>
+  </div>
+</section>
+
+<!-- ===== CORREO ===== -->
+<section id="tab-mail" class="tab">
+  <h2>✉️ Analizar un correo</h2>
+  <p class="hint">Sube un archivo <b>.eml</b> o pega los encabezados completos («Mostrar original» en Gmail, «Ver origen del mensaje» en Outlook). Todo se analiza en tu cel.</p>
+  <div class="btnrow">
+    <label class="btn pri">📎 Elegir .eml<input id="emlfile" type="file" accept=".eml,.msg,message/rfc822" hidden></label>
+    <button class="btn" id="emlsample">🧪 Ver ejemplo</button>
+  </div>
+  <textarea id="hdrin" rows="6" placeholder="Pega aquí los encabezados (Received:, From:, Authentication-Results:…)" spellcheck="false"></textarea>
+  <button class="btn pri wide" id="hdrgo">🔍 Analizar encabezados</button>
+  <div id="mailres"></div>
+
+  <hr>
+  <h2>🔎 Revisa tus correos</h2>
+  <p class="hint">Escribe <b>tus propias direcciones</b> (una por línea). Solo se consultan datos públicos gratis. Lo de filtraciones solo se manda cuando tú lo pidas.</p>
+  <textarea id="mine" rows="4" placeholder="tucorreo1@gmail.com&#10;tucorreo2@outlook.com&#10;tucorreo3@yahoo.com" spellcheck="false" autocapitalize="off"></textarea>
+  <label class="chk"><input type="checkbox" id="remember"> Recordar estos correos solo en este cel (se guardan en tu navegador, nunca en un servidor)</label>
+  <div class="btnrow"><button class="btn pri" id="minego">🔎 Revisar</button><button class="btn" id="minebreach">🔓 Revisar filtraciones de todos</button><button class="btn dng" id="mineclear">Borrar guardado</button></div>
+  <div class="btnrow tight"><span class="lbl">Exportar:</span><button class="btn sm" data-mexp="json">JSON</button><button class="btn sm" data-mexp="txt">TXT</button></div>
+  <div id="mineres"></div>
+</section>
+
+<!-- ===== DISPOSITIVOS ===== -->
+<section id="tab-dev" class="tab">
+  <h2>🛡️ Mis dispositivos</h2>
+  <div class="note">ℹ️ Una página web <b>no puede</b> ver qué aparatos tienen sesión en tu correo: eso solo lo sabe tu proveedor. Aquí tienes los botones directos a sus páginas oficiales, y abajo lo que el navegador sabe de <b>este</b> teléfono.</div>
+  <div id="prov"></div>
+  <details class="box" open><summary>📋 Guía rápida: qué buscar y cómo sacar a intrusos</summary><ol id="guide"></ol></details>
+  <h2>📱 Este dispositivo</h2>
+  <p class="hint">Solo lee el aparato donde abriste esta página (no otros). Nada se envía a nadie, salvo cuando tú pides la IP pública.</p>
+  <div class="btnrow"><button class="btn pri" id="devread">🔄 Leer este dispositivo</button><button class="btn" id="devip">🌍 Consultar mi IP pública</button></div>
+  <div class="btnrow tight"><span class="lbl">Exportar:</span><button class="btn sm" data-dexp="json">JSON</button><button class="btn sm" data-dexp="txt">TXT</button><button class="btn sm" data-dexp="copy">Copiar</button></div>
+  <div id="devres"></div>
+</section>
+
+<!-- ===== CARA ===== -->
+<section id="tab-face" class="tab">
+  <h2>🙂 Busca tu cara</h2>
+  <div class="note warn">⚠️ <b>Usa solo tus propias fotos.</b> Buscar a otras personas sin permiso puede hacerles daño y en muchos lugares es ilegal. Esta herramienta no identifica a nadie ni guarda nada: solo te ayuda a recortar tu foto y abrir buscadores.</div>
+  <div class="btnrow"><label class="btn pri">🖼️ Elegir mi foto<input id="facefile" type="file" accept="image/*" hidden></label><label class="btn">📷 Tomarme una<input id="facecam" type="file" accept="image/*" capture="user" hidden></label></div>
+  <div id="faceui" hidden>
+    <div id="facestage" class="stage"><img id="faceimg" alt="Tu foto" draggable="false"><div id="cropbox"><i id="crophandle"></i></div></div>
+    <p class="hint" id="facehint">Mueve el cuadro sobre tu cara (arrastra) y cambia su tamaño con la esquina.</p>
+    <div class="btnrow"><button class="btn" id="faceauto">✨ Detectar cara</button><button class="btn" id="facefull">Usar foto completa</button><button class="btn pri" id="facecrop">✂️ Recortar</button></div>
+    <div id="faceout" hidden>
+      <canvas id="facecanvas"></canvas>
+      <div class="btnrow"><button class="btn pri" id="faceshare">📤 Compartir…</button><button class="btn" id="facedl">⬇️ Descargar</button><button class="btn" id="facecopy">📋 Copiar imagen</button></div>
+      <p class="hint">El recorte sale <b>sin metadatos</b> (sin GPS ni modelo de cel). «Compartir…» abre el menú de Android: elige Chrome/Lens o el navegador, o descarga y súbela tú en el sitio.</p>
+    </div>
+    <h3>Buscadores</h3>
+    <div id="engines"></div>
+    <div class="note">💸 <b>PimEyes</b> y <b>FaceCheck.ID</b> enseñan resultados <b>borrosos gratis</b> y cobran por ver todo. Google Lens, Bing, Yandex y TinEye son gratis pero buscan la <i>misma imagen</i>, no caras parecidas. Tu foto solo sale de tu cel hacia el buscador que tú elijas.</div>
+    <h3>Metadatos de tu foto original</h3>
+    <div id="faceMeta"></div>
+  </div>
+</section>
+</main>
+
+<nav class="bar" aria-label="Secciones">
+  <button data-tab="files" class="on"><span>📂</span>Archivos</button>
+  <button data-tab="mail"><span>✉️</span>Correo</button>
+  <button data-tab="dev"><span>🛡️</span>Aparatos</button>
+  <button data-tab="face"><span>🙂</span>Tu cara</button>
+</nav>
+
+<div id="sheet" class="sheet" hidden><div class="sheetin"><div class="sheethd"><b id="sheettitle"></b><button class="btn sm" id="sheetclose">Cerrar ✕</button></div><div id="sheetbody"></div></div></div>
+
+<script src="js/util.js"></script>
+<script src="js/parsers.js"></script>
+<script src="js/strip.js"></script>
+<script src="js/email.js"></script>
+<script src="js/devices.js"></script>
+<script src="js/face.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
